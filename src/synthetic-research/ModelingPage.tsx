@@ -1,10 +1,13 @@
-import { useState } from "react"
+import { useId, useState } from "react"
 import { VideoModal } from "../simulator/VideoModal"
 import { ImageModal } from "./ImageModal"
+import "./registryTable.css"
 
 type TabRow = {
   num: string
   name: string
+  /** Короткий ярлык для таблицы; полный текст хранится в `does`. */
+  summary: string
   does: string
   feature: string
   image?: string
@@ -46,91 +49,74 @@ export function RegistryTable({
   rows: TabRow[]
   onSelect: (row: TabRow) => void
 }) {
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const uid = useId()
+
   return (
-    <div className="relative w-full">
-      <div
-        aria-hidden
-        className="absolute border border-gov-line border-solid inset-0 pointer-events-none"
-      />
+    <div className="registry-table relative w-full">
       <div className="content-stretch flex flex-col items-start pb-px pt-px relative size-full">
-        <div className="bg-gov-emphasis grid grid-cols-[60px_minmax(0,1.10fr)_minmax(0,2fr)_minmax(0,1.10fr)] grid-rows-[39px] h-[39px] relative shrink-0 w-full">
-          {["№", "РЕШЕНИЕ", "ЧТО ДЕЛАЕТ", "ОСОБЕННОСТЬ"].map((h) => (
-            <div
-              key={h}
-              className="justify-self-stretch relative row-1 self-start shrink-0"
-              data-name="Container"
-            >
-              <div className="content-stretch flex flex-col items-start px-[16px] py-[12px] relative size-full">
-                <div className="[word-break:break-word] flex flex-col font-['IBM_Plex_Mono:Regular',sans-serif] justify-center leading-[0] not-italic relative shrink-0 text-[11.5px] text-white tracking-[0.69px] whitespace-nowrap">
-                  <p className="leading-[normal]">{h}</p>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="registry-head" aria-hidden="true">
+          <span>№</span>
+          <span>РЕШЕНИЕ</span>
+          <span>ЧТО ДЕЛАЕТ</span>
+          <span>ОСОБЕННОСТЬ</span>
         </div>
         {rows.map((row, i) => {
           const clickable = Boolean(row.image)
+          const open = expanded === row.num
+          const detailId = `${uid}-${row.num}`
           return (
             <div
               key={row.num}
-              onClick={clickable ? () => onSelect(row) : undefined}
-              className={`group grid grid-cols-[60px_minmax(0,1.10fr)_minmax(0,2fr)_minmax(0,1.10fr)] grid-rows-[auto] min-h-[64px] pt-px relative shrink-0 w-full transition-colors ${
-                 clickable ? "cursor-pointer hover:bg-gov-hover" : ""
-               } ${i % 2 === 0 ? "bg-gov-panel" : "bg-gov-inset"}`}
+              className={`registry-item ${i % 2 === 0 ? "is-odd" : "is-even"} ${
+                clickable ? "is-clickable" : ""
+              }`}
             >
               <div
-                aria-hidden
-                className="absolute border-gov-line border-solid border-t inset-0 pointer-events-none"
-              />
-              <span
-                aria-hidden
-                className="absolute left-0 top-0 bottom-0 w-[3px] bg-gov-accent opacity-0 transition-opacity group-hover:opacity-100"
-              />
-              {clickable && (
-                <span
-                  aria-hidden
-                  className="absolute right-[14px] top-1/2 -translate-y-1/2 text-[16px] leading-none text-gov-accent opacity-0 transition-opacity group-hover:opacity-100"
-                >
-                  →
-                </span>
+                className="registry-row"
+                onClick={clickable ? () => onSelect(row) : undefined}
+              >
+                <div className="registry-cell registry-cell--num">{row.num}</div>
+                <div className="registry-cell registry-cell--name">
+                  <button
+                    type="button"
+                    disabled={!clickable}
+                    onClick={() => clickable && onSelect(row)}
+                    className="registry-name-button"
+                  >
+                    {row.name}
+                    {clickable && <span aria-hidden="true" className="registry-go">→</span>}
+                  </button>
+                </div>
+                <div className="registry-cell registry-cell--summary">{row.summary}</div>
+                <div className="registry-cell registry-cell--feature">
+                  <span className="registry-feature">
+                    <span className="registry-feature-label">Особенность · </span>
+                    {row.feature}
+                  </span>
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={detailId}
+                    aria-label={`${open ? "Скрыть" : "Показать"} подробности: ${row.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      setExpanded(open ? null : row.num)
+                    }}
+                    className="registry-toggle"
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              {open && (
+                <div id={detailId} className="registry-detail">
+                  <span className="registry-detail-label">Что делает</span>
+                  <p>{row.does}</p>
+                </div>
               )}
-              <div className="col-1 justify-self-stretch relative row-1 self-start shrink-0">
-                <div className="content-stretch flex flex-col items-start pb-[19px] pt-[16px] px-[16px] relative size-full">
-                  <div className="[word-break:break-word] flex flex-col font-['IBM_Plex_Mono:Regular',sans-serif] justify-center leading-[0] not-italic relative shrink-0 text-gov-accent text-[16px] whitespace-nowrap">
-                    <p className="leading-[normal]">{row.num}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="col-2 justify-self-stretch relative row-1 self-start shrink-0">
-                <div className="content-stretch flex flex-col items-start pb-[19px] pt-[16px] px-[16px] relative size-full">
-                  <div
-                    className="[word-break:break-word] flex flex-col font-['IBM_Plex_Sans:Bold',sans-serif] font-bold justify-center leading-[0] min-w-0 relative shrink-0 text-gov-ink text-[16px]"
-                    style={{ fontVariationSettings: '"wdth" 100' }}
-                  >
-                    <p className="leading-[24px]">{row.name}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="col-3 justify-self-stretch relative row-1 self-start shrink-0">
-                <div className="content-stretch flex flex-col items-start p-[16px] relative size-full">
-                  <div
-                    className="[word-break:break-word] flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal justify-center leading-[0] min-w-0 relative shrink-0 text-gov-body text-[16px]"
-                    style={{ fontVariationSettings: '"wdth" 100' }}
-                  >
-                    <p className="leading-[24px]">{row.does}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="col-4 justify-self-stretch relative row-1 self-start shrink-0">
-                <div className="content-stretch flex flex-col items-start pb-[19px] pt-[16px] px-[16px] relative size-full">
-                  <div
-                    className="[word-break:break-word] flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal justify-center leading-[0] min-w-0 relative shrink-0 text-gov-muted text-[16px]"
-                    style={{ fontVariationSettings: '"wdth" 100' }}
-                  >
-                    <p className="leading-[24px]">{row.feature}</p>
-                  </div>
-                </div>
-              </div>
             </div>
           )
         })}

@@ -47,6 +47,8 @@ import { RegistryTable } from "../src/synthetic-research/ModelingPage"
 import { ImageModal } from "../src/synthetic-research/ImageModal"
 import BackToTopButton from "../src/components/BackToTopButton"
 import ThemeToggle from "../src/components/ThemeToggle"
+import FigureFrame from "../src/components/FigureFrame"
+import StrategyFigure from "../src/general/StrategyFigure"
 import "../src/components/siteHeader.css"
 import HomePage from "../src/home/HomePage"
 import { useSiteTheme, type SiteTheme } from "../src/lib/siteTheme"
@@ -112,6 +114,8 @@ function getActivePage(): PageKey | null {
 type TabRow = {
   num: string
   name: string
+  /** Короткий ярлык для таблицы; полный смысл остаётся в `does`. */
+  summary: string
   does: string
   feature: string
   image?: string
@@ -137,6 +141,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "01",
     name: "Потребительский спрос и рост бренда",
+    summary: "Спрос по брендам и зонам",
     does: "Синтетический аналитик оценивает спрос по брендам и торговым зонам: свой магазин против конкурентов",
     feature: "Синтетические профили",
     image: slideImg(imgSimSlide1),
@@ -144,6 +149,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "02",
     name: "Партия доедет — и успеет продаться",
+    summary: "Маршруты и сроки продажи партии",
     does: "Моделирование поставок охлаждённой продукции на карте Алматы: завод → склад → магазины, маршруты и сроки продажи партии",
     feature: "Карта поставок",
     image: slideImg(imgSimSlide2),
@@ -151,6 +157,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "03",
     name: "Продукты и офферы",
+    summary: "What-if по цене и конкурентам",
     does: "What-if сценарии для портфеля продуктов: изменение цен на сырьё, акции конкурентов, рост спроса, выход нового игрока",
     feature: "Сценарии what-if",
     image: slideImg(imgSimSlide3),
@@ -158,6 +165,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "04",
     name: "Продовольственная экосистема",
+    summary: "Срез рынка по регионам",
     does: "Срез продовольственного рынка: объём, производство, привлечённый капитал и охват населения по регионам",
     feature: "Все регионы",
     image: slideImg(imgSimSlide4),
@@ -165,6 +173,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "05",
     name: "Контроль исполнения документов",
+    summary: "Приоритеты и сроки документов",
     does: "Дашборды AI-Советника: приоритеты руководителя, движение документов и контроль сроков без ручной аналитики",
     feature: "AI-Советник",
     image: slideImg(imgSimSlide5),
@@ -172,6 +181,7 @@ export const modelingSlides: TabRow[] = [
   {
     num: "06",
     name: "LLM говорит с LLM",
+    summary: "Переговоры агентов закупки",
     does: "Переговоры закупщика и поставщика ведут ИИ-агенты: запрос скидки, расчёт и интерпретация ответа",
     feature: "Агент ↔ агент",
     image: slideImg(imgSimSlide6),
@@ -193,6 +203,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "01",
         name: "Функциональный анализ",
+        summary: "Коллизии и дубли полномочий",
         does: "Платформа выявляет коллизии между ведомствами, дублирование полномочий и несоответствие функций декларируемой миссии",
         feature: "Передача функций частному сектору",
         image: imgSolutionFunctionalAnalysis,
@@ -200,6 +211,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "02",
         name: "Аналитика госфункций",
+        summary: "Сравнительная карта госорганов",
         does: "Карта сравнительного среза по госорганам: объём обращений, собственные и не родные функции, внешние связи",
         feature: "Переход от обзора к профилю в один клик",
         image: imgSolutionGovFunctionsAnalytics,
@@ -207,6 +219,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "03",
         name: "Рекрутинг с ИИ",
+        summary: "Подбор из 50 000+ профилей",
         does: "AI-платформа подбора кадровного резерва из 50 000+ профилей по опыту, компетенциям, рангу и параметрам",
         feature: "50 000+ профилей",
         image: imgSolutionAiRecruitment,
@@ -214,6 +227,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "04",
         name: "Аналитика госуслуг",
+        summary: "Аудит реестра и НПА",
         does: "Автоматизированный аудит реестра госуслуг и НПА: выявление неэффективных процедур и ошибок в нормативке",
         feature: "Пошаговый план автоматизации",
         image: imgSolutionGovServicesAnalytics,
@@ -221,6 +235,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "05",
         name: "Кадровая аналитика госслужащих",
+        summary: "Качество кадровых данных",
         does: "Платформа анализа качества данных о сотрудниках государственных органов: демографические и профессиональные характеристики",
         feature: "Повышение точности метрик",
         image: imgSolutionEkyzmetAnalytics,
@@ -228,6 +243,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "06",
         name: "Антикоррупционный мониторинг",
+        summary: "Риски и скрытая аффилированность",
         does: "Сквозной анализ данных для выявления скрытой аффилированности, мониторинга фискальной дисциплины и оценки рисков",
         feature: "Предиктивная оценка рисков",
         image: imgSolutionAnticorruptionMonitoring,
@@ -235,6 +251,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "07",
         name: "Сверка баз данных",
+        summary: "Расхождения между системами",
         does: "Интеллектуальный аудит расхождений между кадровой системой с ручным вводом и системой с автообновлением, с проверкой идентификаторов сотрудников",
         feature: "Аналитика качества данных",
         image: imgSolutionEksEnbekReconciliation,
@@ -255,6 +272,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "01",
         name: "Цифровой двойник",
+        summary: "Перераспределение функций и нагрузки",
         does: "Моделирование перераспределения функций и сотрудников между ведомствами с мгновенным расчётом нагрузки и баланса",
         feature: "Drag-and-drop интерфейс",
         image: imgSolutionDigitalTwin,
@@ -262,6 +280,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "02",
         name: "Отбор на госслужбу с ИИ",
+        summary: "Оценка по 15 компетенциям",
         does: "Оценка кандидатов через анализ видео, голосовых ответов и текста по 15 компетенциям: логика, коммуникация, устойчивость",
         feature: "15 компетенций",
         image: imgSolutionCivilServiceSelection,
@@ -269,6 +288,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "03",
         name: "ИИ-советник по управлению",
+        summary: "Знания организации на естественном языке",
         does: "Единый интеллектуальный центр доступа к знаниям организации на данных систем документооборота и обращений граждан — вопросы на естественном языке",
         feature: "Интерактивные панели и упреждающие сигналы",
         image: imgSolutionAiManagementAdvisor,
@@ -276,6 +296,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "04",
         name: "Банк отраслевых направлений",
+        summary: "База кадров по всем регионам",
         does: "Единая база данных по всем госслужащим Казахстана: стаж, прошлые места работы, быстрый подбор кандидата на вакансию",
         feature: "Поиск по всем регионам",
         image: imgSolutionIndustryBank,
@@ -283,6 +304,7 @@ export const tabData: Record<TabKey, TabData> = {
       {
         num: "05",
         name: "Разработка ботов-ассистентов",
+        summary: "Боты в Telegram и WhatsApp",
         does: "Telegram и WhatsApp-боты на платформе ИИ для ответов на вопросы по заданной теме в нескольких группах",
         feature: "Изолированные сессии",
         image: imgSolutionBotAssistants,
@@ -1572,23 +1594,7 @@ function Group4({ theme }: { theme: SiteTheme }) {
       </p>
       <div className="grid grid-cols-1 gap-y-[20px] md:grid-cols-2 md:gap-x-[40px]">
         {illustrations.map(({ label, alt, image }) => (
-          <div
-            key={label}
-            className="relative overflow-hidden rounded-[20px] border-[0.75px] border-gov-line bg-gov-panel transition-colors duration-300 hover:border-gov-outline"
-          >
-            <img
-              key={theme}
-              src={image}
-              alt={alt}
-              width={1076}
-              height={778}
-              loading="lazy"
-              className="block h-auto w-full"
-            />
-            <span className="absolute left-[16px] top-[16px] rounded-[8px] bg-gov-panel/90 px-[12px] py-[6px] font-['IBM_Plex_Sans:Bold',sans-serif] text-[16px] leading-none font-bold text-gov-ink">
-              {label}
-            </span>
-          </div>
+          <FigureFrame key={`${theme}-${label}`} src={image} alt={alt} label={label} />
         ))}
       </div>
     </div>
@@ -1725,84 +1731,16 @@ function Container48() {
   )
 }
 
-function Group6({ theme }: { theme: SiteTheme }) {
-  return (
-    <div className="relative inline-grid shrink-0 grid-cols-[max-content] grid-rows-[max-content] place-items-start">
-      <div
-        className="col-1 h-[511.807px] ml-[271.9px] mt-0 relative row-1 w-[840.103px]"
-        data-name="image 55"
-      >
-        <img
-          key={theme}
-          alt="Слои стратегии: материальные ресурсы и энергия, инфраструктура, технологии и продукты"
-          loading="lazy"
-          className="absolute inset-0 max-w-none object-cover pointer-events-none size-full"
-          src={theme === "dark" ? imgStrategyDark : imgImage55}
-        />
-      </div>
-      <div className="[word-break:break-word] col-1 flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal h-[56px] justify-center ml-[830px] mt-[18px] not-italic relative row-1 text-gov-ink text-[14px] text-center w-[260px]">
-        <p className="leading-[normal] mb-0">governance.kz — сложные</p>
-        <p className="leading-[normal] mb-0">ИИ-продукты на доступных</p>
-        <p className="leading-[normal]">вычислительных мощностях</p>
-      </div>
-      <div className="[word-break:break-word] col-1 flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal h-[100px] justify-center ml-[78px] mt-[99px] not-italic relative row-1 text-gov-body text-[20px] w-[552px] whitespace-pre-wrap">
-        <p className="leading-[normal] mb-0">{`«Будущее инноваций и ИИ упирается в `}</p>
-        <p className="leading-[normal]">энергию и вычислительные мощности.»</p>
-      </div>
-      <div
-        className="col-1 h-[68.247px] ml-0 mt-[161.62px] relative row-1 w-[627.918px]"
-        data-name="Rectangle"
-      />
-      <div className="[word-break:break-word] col-1 flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal h-[68px] justify-center ml-[59px] mt-[215px] not-italic relative row-1 text-gov-body text-[20px] w-[305px]">
-        <p className="leading-[normal] mb-0">Передовая экосистема eGov,</p>
-        <p className="leading-[normal]">суперкомпьютеры, ЦОДы.</p>
-      </div>
-      <div
-        className="col-1 h-[120.332px] ml-0 mt-[359.44px] relative row-1 w-[504.237px]"
-        data-name="Rectangle"
-      />
-      <div className="[word-break:break-word] col-1 flex flex-col font-['IBM_Plex_Sans:Regular',sans-serif] font-normal h-[88px] justify-center ml-[16px] mt-[297px] not-italic relative row-1 text-gov-body text-[20px] w-[463px]">
-        <p className="leading-[normal] mb-0">Дешевая электроэнергия,</p>
-        <p className="leading-[normal] mb-0">запасы редкоземельных металлов</p>
-        <p className="leading-[normal]">
-          (кремний, литий), критичные для вычислений.
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function Group5() {
-  return (
-    <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0">
-      <div
-        className="col-1 h-[109.199px] ml-0 mt-0 relative row-1 w-[617.147px]"
-        data-name="Rectangle"
-      />
-      <div
-        className="col-1 h-[85.579px] ml-[524px] mt-[45px] relative row-1 w-[261.761px]"
-        data-name="Rectangle"
-      />
-    </div>
-  )
-}
-
 function Heading6({ theme }: { theme: SiteTheme }) {
   return (
-    <div
-      className="content-stretch flex flex-col h-[523px] items-start leading-[0] relative shrink-0 w-full"
-      data-name="Heading 2"
-    >
-      <div
-        className="[word-break:break-word] flex flex-col font-['IBM_Plex_Sans:Bold',sans-serif] font-bold justify-center min-w-full relative shrink-0 text-gov-ink text-[30px] tracking-[-0.3px] w-[min-content]"
+    <div className="flex w-full flex-col gap-[20px]">
+      <h2
+        className="font-['IBM_Plex_Sans:Bold',sans-serif] font-bold text-[30px] tracking-[-0.3px] text-gov-ink"
         style={{ fontVariationSettings: '"wdth" 100' }}
       >
-        <p className="leading-[normal]">Стратегический фундамент</p>
-      </div>
-      <div className="w-full shrink-0 overflow-x-auto rounded-[12px]">
-        <Group6 theme={theme} />
-      </div>
-      <Group5 />
+        Стратегический фундамент
+      </h2>
+      <StrategyFigure src={theme === "dark" ? imgStrategyDark : imgImage55} />
     </div>
   )
 }
@@ -2210,16 +2148,12 @@ function HorizontalBorder10({ theme }: { theme: SiteTheme }) {
             </span>
           </button>
           {showVisual && (
-            <div className="mt-[20px] w-full max-w-[960px] overflow-hidden rounded-[16px] border border-gov-line bg-gov-panel">
-              <img
-                key={theme}
-                src={theme === "dark" ? imgVisualDark : imgImage56}
-                alt="Схема фильтрации профилей и подбора кандидатов"
-                width={2172}
-                height={724}
-                className="block h-auto w-full"
-              />
-            </div>
+            <FigureFrame
+              className="mt-[20px] w-full max-w-[960px]"
+              src={theme === "dark" ? imgVisualDark : imgImage56}
+              alt="Схема фильтрации профилей и подбора кандидатов"
+              caption="Схема фильтрации профилей и подбора кандидатов"
+            />
           )}
         </div>
       </div>
