@@ -338,8 +338,8 @@ export default function AISimulatorPage({ onBack }: { onBack: () => void }) {
             className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gov-line to-transparent"
           />
           <div className="relative z-10 mx-auto w-full max-w-[1170px] px-[20px] sm:px-[44px]">
-            {/* Кнопка назад */}
-            <div className="pt-[16px] pb-[6px]">
+            {/* Кнопка назад и явная метка демо-режима */}
+            <div className="flex flex-wrap items-center justify-between gap-[12px] pt-[16px] pb-[6px]">
               <button
                 type="button"
                 onClick={onBack}
@@ -348,6 +348,9 @@ export default function AISimulatorPage({ onBack }: { onBack: () => void }) {
                 <span className="text-[14px] leading-none">←</span>
                 НАЗАД К ГЛАВНОЙ
               </button>
+              <span className="rounded-full border border-dashed border-gov-accent px-[12px] py-[6px] font-['IBM_Plex_Mono:Regular',sans-serif] text-[11px] uppercase tracking-[0.8px] text-gov-accent">
+                Интерактивный прототип
+              </span>
             </div>
             <div className="flex flex-col gap-[12px] pb-[22px] pt-[10px]">
             <h2
@@ -364,6 +367,19 @@ export default function AISimulatorPage({ onBack }: { onBack: () => void }) {
               опросы, реакции и прогнозы без полевых исследований.
             </p>
             </div>
+          </div>
+        </div>
+
+        {/* Граница демо-стенда: объясняет, почему графика здесь отличается
+            от оформления остального сайта. */}
+        <div className="mx-auto w-full max-w-[1170px] px-[20px] sm:px-[44px] pt-[20px]">
+          <div className="rounded-[12px] border border-dashed border-gov-line bg-gov-inset px-[16px] py-[12px]">
+            <p
+              className="font-['IBM_Plex_Sans:Regular',sans-serif] text-[13px] leading-[1.5] text-gov-muted"
+              style={{ fontVariationSettings: '"wdth" 100' }}
+            >
+              Слайды симулятора — отдельный инструмент. Показаны в исходном масштабе, поэтому их графика отличается от оформления сайта.
+            </p>
           </div>
         </div>
 

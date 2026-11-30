@@ -19,10 +19,24 @@
   display: block;
   width: 100%;
   height: auto;
+  filter: saturate(0.94) contrast(1.02);
 }
+
+/* Лёгкий общий синий оттенок: у разных рендеров восприятие цвета совпадает. */
+.figure-frame__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(34 66 214 / 6%);
+  mix-blend-mode: color;
+}
+
+:root[data-governance-theme='dark'] .figure-frame__media::after { opacity: 0.45; }
 
 .figure-frame__chip {
   position: absolute;
+  z-index: 1;
   top: 16px;
   left: 16px;
   border-radius: 8px;
